@@ -1,0 +1,9 @@
+.build/
+dist/
+.DS_Store
+.komla-files/
+.env*
+*.p12
+*.p8
+*.keychain-db
+setup-signing.sh
