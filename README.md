@@ -1,80 +1,93 @@
-<img src="docs/RetroEject.png" width="112" align="right" alt="Icône de RetroEject : carte SD et symbole d’éjection">
+<img src="docs/RetroEject.png" width="112" align="right" alt="RetroEject icon: an SD card with an eject symbol">
 
 # RetroEject
 
-[![Tests et publication](https://github.com/youenchene/RetroEject/actions/workflows/release.yml/badge.svg)](https://github.com/youenchene/RetroEject/actions/workflows/release.yml)
+[![Tests and releases](https://github.com/youenchene/RetroEject/actions/workflows/release.yml/badge.svg)](https://github.com/youenchene/RetroEject/actions/workflows/release.yml)
 
-[Télécharger la dernière version pour Apple Silicon](https://github.com/youenchene/RetroEject/releases/latest) · [Licence 0BSD](LICENSE)
+[Download for Apple Silicon](https://github.com/youenchene/RetroEject/releases/latest/download/RetroEject.dmg) · [Release notes](https://github.com/youenchene/RetroEject/releases/latest) · [0BSD license](LICENSE)
 
-RetroEject supprime les fichiers cachés créés par macOS avant d’éjecter une carte SD, une carte CompactFlash ou une clé USB. Sur un Amiga, un C64 ou une console rétro, vous retrouvez vos jeux sans les entrées `._` qui encombrent la liste.
+RetroEject removes hidden macOS files from SD cards, CompactFlash cards and USB drives before ejection. It keeps `._` entries out of game lists on retro computers and consoles such as the Amiga and Commodore 64.
 
 ## Installation
 
-La version distribuée nécessite un Mac avec puce Apple et macOS 13 ou ultérieur.
+The downloadable app requires an Apple Silicon Mac running macOS 13 or later. The interface is in French. This guide includes the labels you’ll see in the app.
 
-1. [Téléchargez RetroEject.dmg](https://github.com/youenchene/RetroEject/releases/latest/download/RetroEject.dmg), ouvrez-le et faites glisser **RetroEject** dans **Applications**.
-2. Lancez RetroEject depuis **Applications**. Le symbole ⏏ apparaît dans la barre des menus, en haut de l’écran. L’app reste absente du Dock.
-3. Pour la lancer à chaque session, ajoutez-la aux éléments d’ouverture dans **Réglages Système → Général**.
+1. Open [RetroEject.dmg](https://github.com/youenchene/RetroEject/releases/latest/download/RetroEject.dmg) and drag **RetroEject** to **Applications**.
+2. Launch RetroEject from **Applications**. Look for ⏏ in the menu bar. The app has no Dock icon.
+3. To start RetroEject at login, add it to your login items in **System Settings → General**.
 
-Pour mettre l’app à jour, quittez-la depuis le menu ⏏ avant de remplacer la version installée.
+To update, quit RetroEject from the ⏏ menu before replacing the installed app.
 
-## Utilisation
+## Clean and eject a card
 
-1. Branchez une carte SD, une carte CompactFlash dans un lecteur USB ou une clé USB. Ouvrez **Réglages** pour voir les supports reconnus et les motifs de blocage.
-2. Choisissez le volume dans le menu. Vous pouvez nettoyer puis éjecter, éjecter sans nettoyer ou annuler. Si macOS demande l’accès aux volumes amovibles, autorisez-le pour permettre le nettoyage.
-3. **Mémoriser** associe le choix à l’UUID du volume et à la capacité physique. Sans UUID, le choix reste ponctuel. Les copies intégrales d’une carte peuvent avoir le même identifiant ; un reformatage peut le changer. Deux identifiants identiques détectés simultanément bloquent le nettoyage.
-4. Pendant le nettoyage, une roue tourne à la place du symbole ⏏. Avant de retirer le support, vérifiez que le menu confirme son éjection.
+1. Insert an SD card, a CompactFlash card in a USB reader, or a USB drive. Open **Réglages** (Settings) to see detected media and why any volumes are blocked.
+2. Select the volume in the ⏏ menu. Choose **Nettoyer et éjecter** (clean and eject), **Éjecter sans nettoyer** (eject without cleaning), or **Annuler** (cancel). Allow access to removable volumes if macOS asks.
+3. To remember your choice, check **Mémoriser ce choix pour ce volume**. RetroEject uses the volume UUID and physical capacity. Without a UUID, the choice applies only once. Reformatting can change the UUID, and cloned cards can share one. RetroEject blocks cleanup if two connected volumes share the same identifier.
+4. A spinner replaces ⏏ during cleanup. Wait for the menu to confirm ejection before removing the card.
 
-Dans **Réglages → Volumes**, vous pouvez modifier les choix mémorisés même si le support est débranché :
+Change saved rules under **Réglages → Volumes**, even when a card is disconnected.
 
-| Choix | Comportement |
+| Setting | Behavior |
 |---|---|
-| Sans règle | Demander confirmation à chaque éjection. |
-| Automatique | Nettoyer avant l’éjection. Le menu permet de sauter le nettoyage une fois. |
-| Interdit | Ne jamais nettoyer ce volume, même en mode approfondi. |
+| Sans règle | Ask before each ejection. |
+| Automatique | Clean before ejection. You can skip cleanup once from the menu. |
+| Interdit | Never clean this volume, including with deep cleaning. |
 
-**Intercepter les éjections** écoute les demandes de démontage via Disk Arbitration, y compris celles d’autres applications. macOS ne précise pas leur origine. RetroEject refuse la première demande avant de lancer sa propre éjection : le Finder peut signaler un volume occupé. Désactivez l’interception pour utiliser uniquement le menu. Une déconnexion physique ou un démontage forcé ne permet pas de garantir le nettoyage.
+**Intercepter les éjections** monitors unmount requests through Disk Arbitration. macOS does not identify which app sent the request. RetroEject declines the initial request and starts a separate ejection, so Finder may report that the volume is busy. Turn interception off to use only the menu bar. Forced unmounts and physical disconnection can bypass cleanup.
 
-## Supports compatibles et fichiers supprimés
+## Supported media and deletion rules
 
-**La suppression est définitive.** Vérifiez la liste dans **Réglages → Fichiers à nettoyer** avant d’activer le nettoyage automatique.
+RetroEject accepts writable FAT or exFAT media that macOS identifies as removable and ejectable over external USB or an SD reader. The **physical device must be 128 GB or smaller** and have only one mounted volume. Saved rules cannot override these checks. Some small external disks identify themselves as removable, just like USB sticks.
 
-- RetroEject accepte les supports USB externes et les cartes SD que macOS déclare amovibles et éjectables. Le support doit être accessible en écriture, formaté en FAT ou exFAT, avec un seul volume monté et une capacité physique de **128 Go maximum**. Les règles ne contournent pas ces contrôles. macOS ne distingue pas toujours une clé USB d’un petit disque se déclarant lui aussi amovible.
-- Suppression définitive de `.DS_Store` et des fichiers `._*` avec signature AppleDouble (qui peuvent contenir des ressources Mac). Les noms cachés personnalisés correspondent à des fichiers exacts, jamais à des dossiers.
-- À la racine uniquement : suppression du contenu et des dossiers `.Spotlight-V100` et `.fseventsd` ; `.Trashes` et `.TemporaryItems` uniquement si vides. Les liens symboliques ne sont pas suivis. macOS peut protéger ou recréer certaines métadonnées.
-- Si macOS protège ou utilise `.Spotlight-V100` ou `.fseventsd`, le nettoyage se poursuit et le menu indique les dossiers restants après éjection. En cas d’échec, les suppressions déjà effectuées restent effectives. Pour éjecter sans autre suppression, utilisez le menu.
+**Deletion is permanent.** Review **Réglages → Fichiers à nettoyer** before enabling automatic cleanup.
 
-## Nettoyage approfondi et éjection
-
-Copiez l’app dans `/Applications`, lancez-la puis choisissez **Nettoyage approfondi et éjection…** sous le nom du support. Ce choix ponctuel est indépendant des règles automatiques. Il est indisponible sur les supports interdits ou quand les deux dossiers sont décochés.
-
-Au premier usage, autorisez l’assistant dans **Réglages Système → Général → Ouverture et extensions**, puis réessayez si nécessaire. Pour le retirer, choisissez **Désinstaller l’assistant…** dans le menu. Désinstallez-le avant de déplacer l’app.
-
-Le nettoyage ordinaire s’exécute avec vos droits. L’assistant vérifie à nouveau le support et ne traite que les dossiers activés à sa racine : `.Spotlight-V100` (tentative de désactivation persistante de l’indexation avec `mdutil -i off`) et `.fseventsd`. L’éjection suit immédiatement. Le bilan du menu indique les échecs détectés avant démontage ; macOS peut encore recréer les dossiers. Pour réactiver Spotlight après reconnexion : `sudo mdutil -i on "/Volumes/NOM_DU_SUPPORT"`.
-
-## Compilation et vérification
-
-`./build.sh` construit et signe l’app et l’assistant pour l’architecture du Mac avec les outils de ligne de commande Apple et un certificat Developer ID Application. `SIGN_IDENTITY=- ./build.sh` permet une compilation locale sans mode approfondi. `swift test` nécessite XCTest (Xcode complet). Les tests utilisent des répertoires temporaires et des caractéristiques de supports simulées.
-
-Pour valider sur matériel, utilisez une carte de test FAT avec une copie de quelques jeux. Essayez d’abord l’annulation, puis le nettoyage depuis le menu. Contrôlez les fichiers sur la machine cible, puis essayez le Finder et la mémorisation après reconnexion.
-
-L’icône macOS est fournie dans `RetroEject.icns`. Pour la recréer à partir du dessin Swift, exécutez `swift scripts/render-icon.swift` à la racine du dépôt, puis relancez `./build.sh`.
-
-## Publication sur GitHub
-
-Chaque proposition de modification de `main` déclenche les tests et une compilation sans certificat. Après intégration dans `main`, GitHub Actions signe l’assistant et l’app avec Developer ID, soumet l’app puis l’image disque à Apple pour notarisation, joint les tickets et publie `RetroEject.dmg`. La première version reprend le numéro du fichier `Info.plist` ; les suivantes incrémentent le numéro de correctif. Pour une version mineure ou majeure, utilisez **Actions → Release → Run workflow** sur `main`.
-
-Si vous avez déjà compilé et signé le DMG localement, joignez-le à un brouillon de version. Dans **Actions → Notarize locally signed DMG**, indiquez l’identifiant numérique du fichier GitHub et sa somme SHA‑256. Une fois la notarisation acceptée, exécutez `xcrun stapler staple dist/RetroEject.dmg` puis `xcrun stapler validate dist/RetroEject.dmg`. Remplacez le DMG du brouillon par celui qui contient le ticket avant de publier.
-
-Configurer les secrets Actions du dépôt avant la première publication :
-
-| Secret | Valeur |
+| Item | What RetroEject removes |
 |---|---|
-| `APPLE_CERTIFICATE` | Export `.p12` du certificat Developer ID Application avec sa clé privée, encodé en base64 |
-| `APPLE_CERTIFICATE_PASSWORD` | Mot de passe du fichier `.p12` |
-| `APPLE_SIGNING_IDENTITY` | Nom complet de l’identité Developer ID Application |
-| `APPLE_ID` | Adresse du compte Apple |
-| `APPLE_TEAM_ID` | Identifiant de l’équipe Apple Developer |
-| `APPLE_APP_PASSWORD` | Mot de passe d’application pour la notarisation |
+| `.DS_Store` | Matching files throughout the volume. |
+| `._*` | Only files with an AppleDouble signature. They can contain Mac resource forks. |
+| `.Spotlight-V100`, `.fseventsd` | These directories and their contents at the volume root only. |
+| `.Trashes`, `.TemporaryItems` | Only empty directories at the volume root. |
+| Custom hidden names | Files matching the exact name. Custom rules cannot delete directories. |
 
-Si un secret manque, les tests restent actifs et la publication automatique est ignorée. Un lancement manuel signale alors une erreur.
+RetroEject skips symbolic links. If macOS protects or uses a system directory, cleanup continues and the menu reports what remains. An error cannot undo earlier deletions. You can eject without further cleanup from the menu.
+
+## Deep cleaning
+
+Choose **Nettoyage approfondi et éjection…** under the volume name. This is a one-time action. It is unavailable for blocked volumes or when both system directories are disabled.
+
+On first use, approve the helper in **System Settings → General → Login Items & Extensions**, then try again if prompted. To remove the helper, select **Désinstaller l’assistant…** before moving the app.
+
+Standard cleanup runs with your permissions. The privileged helper checks the device again and processes only the selected root directories. If `.Spotlight-V100` is selected, it also tries to turn off Spotlight indexing persistently on that volume. It can remove `.fseventsd` if selected. RetroEject then ejects the volume and reports any problems. macOS can recreate these directories.
+
+To turn indexing back on, reconnect the card and replace `CARD_NAME` with its volume name:
+
+```sh
+sudo mdutil -i on "/Volumes/CARD_NAME"
+```
+
+## Build and test
+
+Run `./build.sh` with Apple’s command-line tools and a Developer ID Application certificate to sign the app and helper for your Mac’s architecture. The result is `dist/RetroEject.app`. For a local build without deep cleaning, run `SIGN_IDENTITY=- ./build.sh`.
+
+Run `swift test` with full Xcode and XCTest. The tests use temporary directories and simulated device properties. For hardware testing, use a spare FAT card with copies of a few games. Test cancellation first, then clean from the menu and inspect the files on the target device. Reconnect the card to check saved rules and Finder ejection.
+
+To regenerate `RetroEject.icns` from its Swift drawing, run `swift scripts/render-icon.swift` from the repository root, then rebuild.
+
+## Publish a GitHub release
+
+Pull requests to `main` run tests and build without a signing certificate. On pushes to `main`, GitHub Actions signs the helper and app, submits the app and disk image to Apple for notarization, staples the tickets, and publishes `RetroEject.dmg`. The first release uses the version in `Info.plist`. Later releases increment the patch number. For a minor or major version, use **Actions → Release → Run workflow** on `main`.
+
+For a locally signed DMG, upload it to a draft release. Run **Actions → Notarize locally signed DMG** with the numeric GitHub asset ID and SHA-256 checksum. After Apple accepts the submission, run `xcrun stapler staple dist/RetroEject.dmg` and `xcrun stapler validate dist/RetroEject.dmg`. Replace the draft asset with the stapled DMG before publishing.
+
+Configure these repository secrets for automatic releases:
+
+| Secret | Value |
+|---|---|
+| `APPLE_CERTIFICATE` | Base64-encoded `.p12` export of the Developer ID Application certificate and private key |
+| `APPLE_CERTIFICATE_PASSWORD` | Password for the `.p12` file |
+| `APPLE_SIGNING_IDENTITY` | Full Developer ID Application identity name |
+| `APPLE_ID` | Apple Account email address |
+| `APPLE_TEAM_ID` | Apple Developer team ID |
+| `APPLE_APP_PASSWORD` | App-specific password for notarization |
+
+If a secret is missing, tests still run. Automatic publication is skipped and manual release runs report an error.
