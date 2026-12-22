@@ -7,7 +7,8 @@ swiftc -target "$target" -O -whole-module-optimization -emit-module -emit-object
     -module-name Core Sources/Core/*.swift -emit-module-path .build/local/Core.swiftmodule \
     -o .build/local/Core.o
 app=".build/local/RetroEject.app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Library/LaunchDaemons"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Library/LaunchDaemons" "$app/Contents/Resources"
+cp RetroEject.icns "$app/Contents/Resources/"
 cp Info.plist "$app/Contents/"
 cp fr.retroeject.helper.plist "$app/Contents/Library/LaunchDaemons/"
 identity="${SIGN_IDENTITY:-Developer ID Application}"
