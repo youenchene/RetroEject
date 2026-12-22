@@ -11,7 +11,7 @@ on:
         required: true
         type: string
 permissions:
-  contents: read
+  contents: write # Access to unpublished draft assets requires push access.
 jobs:
   notarize:
     if: github.ref == 'refs/heads/main'
