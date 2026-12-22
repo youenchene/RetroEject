@@ -1,0 +1,42 @@
+name: Notarize locally signed DMG
+on:
+  workflow_dispatch:
+    inputs:
+      asset:
+        description: Numeric release asset ID
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 of locally signed RetroEject.dmg
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  notarize:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - name: Download and verify signed disk image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ inputs.asset }}
+          SHA256: ${{ inputs.sha256 }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          [[ "$ASSET" =~ ^[0-9]+$ && "$SHA256" =~ ^[a-f0-9]{64}$ ]]
+          gh api -H 'Accept: application/octet-stream' \
+            "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET" > RetroEject.dmg
+          echo "$SHA256  RetroEject.dmg" | shasum -a 256 -c -
+          codesign --verify --strict -R="anchor apple generic and certificate leaf[subject.OU] = \"$TEAM\"" RetroEject.dmg
+      - name: Submit DMG to Apple
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          xcrun notarytool submit RetroEject.dmg --apple-id "$APPLE_ID" \
+            --team-id "$TEAM" --password "$APP_PASSWORD" --wait --timeout 25m
+          xcrun stapler staple RetroEject.dmg
+          xcrun stapler validate RetroEject.dmg
