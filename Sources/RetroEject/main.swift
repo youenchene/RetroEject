@@ -2,12 +2,18 @@ import AppKit
 import SwiftUI
 import Core
 
+private final class MenuSpinner: NSProgressIndicator {
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let prefs = Preferences()
     private let arbitration = Arbitration()
     private let deepClient = DeepClient()
     private let systemPatterns: Set<String> = [".Spotlight-V100", ".fseventsd"]
     private var item: NSStatusItem!
+    private let spinner = MenuSpinner()
+    private let ejectIcon = NSImage(systemSymbolName: "eject.circle", accessibilityDescription: "RetroEject")
     private var settings: NSWindow?
     private var volumes: [Volume] = []
     private var queue: [Volume] = []
@@ -15,7 +21,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "eject.circle", accessibilityDescription: "RetroEject")
+        item.button?.image = ejectIcon
+        if let button = item.button {
+            spinner.style = .spinning
+            spinner.controlSize = .small
+            spinner.isIndeterminate = true
+            spinner.isDisplayedWhenStopped = false
+            spinner.translatesAutoresizingMaskIntoConstraints = false
+            button.addSubview(spinner)
+            NSLayoutConstraint.activate([
+                spinner.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+                spinner.centerYAnchor.constraint(equalTo: button.centerYAnchor)
+            ])
+        }
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
@@ -183,7 +201,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func cleanVolume(_ volume: Volume, patterns: Set<String>, deep: Set<String> = []) {
-        item.button?.appearsDisabled = true
+        item.button?.image = nil
+        spinner.startAnimation(nil)
         DispatchQueue.global(qos: .userInitiated).async {
             let result = Result {
                 var skipped: [String] = []
@@ -240,12 +259,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func finish() {
         queue.removeFirst()
-        item.button?.appearsDisabled = false
+        restoreIcon()
         refresh()
         if !queue.isEmpty { perform(#selector(processNext), with: nil, afterDelay: 0) }
     }
 
+    private func restoreIcon() {
+        spinner.stopAnimation(nil)
+        item.button?.image = ejectIcon
+    }
+
     private func error(_ message: String) {
+        restoreIcon()
         lastResult = nil
         let alert = NSAlert()
         alert.messageText = "RetroEject"
